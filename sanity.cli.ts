@@ -3,7 +3,14 @@ import {defineCliConfig} from 'sanity/cli'
 export default defineCliConfig({
   api: {
     projectId: '221qsou7',
-    dataset: 'production'
+    dataset: 'production',
+  },
+  typegen: {
+    enabled: false,
+    path: '../hussain-hakimi-final-portfolio-website/src/**/*.{ts,tsx}',
+    schema: './schema.json',
+    generates: '../hussain-hakimi-final-portfolio-website/src/sanity/sanity.types.ts',
+    overloadClientMethods: true,
   },
   deployment: {
     /**
