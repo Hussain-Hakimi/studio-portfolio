@@ -1,9 +1,22 @@
-# Sanity Clean Content Studio
+# OPENFOLIO — Sanity Studio
 
-Congratulations, you have now installed the Sanity Content Studio, an open-source real-time content editing environment connected to the Sanity backend.
+The open-source **Sanity Studio** companion repository for OPENFOLIO. This repository is the single source of truth for portfolio content schemas, desk organization, and bilingual (`en` / `fa`) content management.
 
-Now you can do the following things:
+> **Status:** Under active development (Phase 1 Foundation complete).
 
-- [Read “getting started” in the docs](https://www.sanity.io/docs/introduction/getting-started?utm_source=readme)
-- [Join the Sanity community](https://www.sanity.io/community/join?utm_source=readme)
-- [Extend and build plugins](https://www.sanity.io/docs/content-studio/extending?utm_source=readme)
+## Quick Start
+
+1. Copy `.env.example` to `.env` and set `SANITY_STUDIO_PROJECT_ID` and `SANITY_STUDIO_DATASET`.
+2. Install dependencies: `npm install`
+3. Start local Studio: `npm run dev`
+4. Run validation & build:
+   - `npm run typecheck`
+   - `npm run test:run`
+   - `npm run build`
+5. Deploy Studio: `npm run deploy`
+
+## Documentation
+
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [Shared Content Contract](docs/CONTENT_CONTRACT.md)
+- [License (MIT)](LICENSE)

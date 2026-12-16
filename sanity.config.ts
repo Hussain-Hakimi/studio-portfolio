@@ -4,14 +4,19 @@ import {visionTool} from '@sanity/vision'
 import {schemaTypes} from './schemaTypes'
 import {structure} from './src/structure'
 
+declare const process: {env: Record<string, string | undefined>}
+
 const SINGLETON_TYPES = new Set(['siteSettings'])
+
+const projectId = process.env.SANITY_STUDIO_PROJECT_ID || 'your-project-id'
+const dataset = process.env.SANITY_STUDIO_DATASET || 'production'
 
 export default defineConfig({
   name: 'default',
-  title: 'Portfolio',
+  title: 'OPENFOLIO Studio',
 
-  projectId: '221qsou7',
-  dataset: 'production',
+  projectId,
+  dataset,
 
   plugins: [structureTool({structure}), visionTool()],
 
