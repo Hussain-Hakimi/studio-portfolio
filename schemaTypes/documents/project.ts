@@ -3,26 +3,32 @@ import {RocketIcon} from '@sanity/icons/Rocket'
 
 export const project = defineType({
   name: 'project',
+  title: 'Project',
   type: 'document',
   icon: RocketIcon,
   groups: [
     {name: 'overview', title: 'Overview'},
     {name: 'caseStudy', title: 'Case Study'},
-    {name: 'media', title: 'Media & Files'},
+    {name: 'media', title: 'Media & Screenshots'},
     {name: 'links', title: 'Links & SEO'},
   ],
   fields: [
     defineField({
       name: 'title',
-      type: 'string',
+      title: 'Project Name',
+      type: 'localizedString',
       group: 'overview',
-      validation: (rule) => rule.required(),
+      validation: (rule) =>
+        rule.required().custom((val) => {
+          const v = val as {en?: string; fa?: string} | undefined
+          return v?.en || v?.fa ? true : 'Provide a project name in at least one language'
+        }),
     }),
     defineField({
       name: 'slug',
       type: 'slug',
       group: 'overview',
-      options: {source: 'title', maxLength: 96},
+      options: {source: 'title.en', maxLength: 96},
       validation: (rule) =>
         rule.required().custom(async (slug, context) => {
           if (!slug?.current) return 'Slug is required'
@@ -43,17 +49,34 @@ export const project = defineType({
         list: [
           {title: 'Software', value: 'software'},
           {title: 'Frontend', value: 'frontend'},
-          {title: 'Analytics', value: 'analytics'},
+          {title: 'Full Stack', value: 'fullstack'},
+          {title: 'Data & Analytics', value: 'analytics'},
+          {title: 'Design', value: 'design'},
+          {title: 'Other', value: 'other'},
         ],
-        layout: 'radio',
       },
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'year',
+      name: 'status',
+      title: 'Project Status',
       type: 'string',
       group: 'overview',
-      validation: (rule) => rule.required(),
+      options: {
+        list: [
+          {title: 'Completed', value: 'completed'},
+          {title: 'In Progress', value: 'in-progress'},
+          {title: 'Planned', value: 'planned'},
+          {title: 'Archived', value: 'archived'},
+        ],
+      },
+      initialValue: 'completed',
+    }),
+    defineField({
+      name: 'completionDate',
+      title: 'Completion Date',
+      type: 'date',
+      group: 'overview',
     }),
     defineField({
       name: 'featured',
@@ -63,87 +86,35 @@ export const project = defineType({
     }),
     defineField({
       name: 'order',
+      title: 'Display Order',
       type: 'number',
       group: 'overview',
       description: 'Lower numbers appear first',
       initialValue: 10,
     }),
     defineField({
-      name: 'summary',
-      type: 'text',
-      rows: 2,
+      name: 'shortDescription',
+      title: 'Short Description',
+      type: 'localizedText',
       group: 'overview',
-      validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'description',
-      type: 'text',
-      rows: 4,
-      group: 'overview',
-      validation: (rule) => rule.required(),
+      name: 'detailedDescription',
+      title: 'Detailed Description / Case Study',
+      type: 'localizedBlock',
+      group: 'caseStudy',
     }),
     defineField({
-      name: 'tech',
-      title: 'Technologies',
+      name: 'technologies',
+      title: 'Technologies & Tools',
       type: 'array',
       group: 'overview',
       of: [defineArrayMember({type: 'string'})],
       options: {layout: 'tags'},
-      validation: (rule) => rule.min(1).required(),
     }),
     defineField({
-      name: 'role',
-      type: 'text',
-      rows: 2,
-      group: 'caseStudy',
-      validation: (rule) => rule.required(),
-    }),
-    defineField({
-      name: 'problem',
-      type: 'text',
-      rows: 3,
-      group: 'caseStudy',
-      validation: (rule) => rule.required(),
-    }),
-    defineField({
-      name: 'solution',
-      type: 'text',
-      rows: 3,
-      group: 'caseStudy',
-      validation: (rule) => rule.required(),
-    }),
-    defineField({
-      name: 'keyFeatures',
-      type: 'array',
-      group: 'caseStudy',
-      of: [defineArrayMember({type: 'string'})],
-    }),
-    defineField({
-      name: 'implementation',
-      type: 'text',
-      rows: 4,
-      group: 'caseStudy',
-    }),
-    defineField({
-      name: 'decisions',
-      type: 'array',
-      group: 'caseStudy',
-      of: [defineArrayMember({type: 'string'})],
-    }),
-    defineField({
-      name: 'challenges',
-      type: 'array',
-      group: 'caseStudy',
-      of: [defineArrayMember({type: 'string'})],
-    }),
-    defineField({
-      name: 'results',
-      type: 'text',
-      rows: 3,
-      group: 'caseStudy',
-    }),
-    defineField({
-      name: 'mainImage',
+      name: 'coverImage',
+      title: 'Cover Image',
       type: 'image',
       group: 'media',
       options: {hotspot: true},
@@ -151,13 +122,13 @@ export const project = defineType({
         defineField({
           name: 'alt',
           title: 'Alternative Text',
-          type: 'string',
-          validation: (rule) => rule.required().warning('Alt text is important for SEO and accessibility'),
+          type: 'localizedString',
         }),
       ],
     }),
     defineField({
-      name: 'gallery',
+      name: 'screenshots',
+      title: 'Project Screenshots',
       type: 'array',
       group: 'media',
       of: [
@@ -165,8 +136,8 @@ export const project = defineType({
           type: 'image',
           options: {hotspot: true},
           fields: [
-            defineField({name: 'alt', title: 'Alternative Text', type: 'string'}),
-            defineField({name: 'caption', type: 'string'}),
+            defineField({name: 'alt', title: 'Alternative Text', type: 'localizedString'}),
+            defineField({name: 'caption', title: 'Caption', type: 'localizedString'}),
           ],
         }),
       ],
@@ -205,15 +176,23 @@ export const project = defineType({
       name: 'orderAsc',
       by: [
         {field: 'order', direction: 'asc'},
-        {field: 'year', direction: 'desc'},
+        {field: 'completionDate', direction: 'desc'},
       ],
     },
   ],
   preview: {
     select: {
-      title: 'title',
+      titleEn: 'title.en',
+      titleFa: 'title.fa',
       subtitle: 'category',
-      media: 'mainImage',
+      media: 'coverImage',
+    },
+    prepare({titleEn, titleFa, subtitle, media}) {
+      return {
+        title: titleEn || titleFa || 'Untitled Project',
+        subtitle: subtitle || 'project',
+        media,
+      }
     },
   },
 })

@@ -20,5 +20,24 @@ export const seo = defineType({
       rows: 3,
       validation: (rule) => rule.max(160).warning('Keep meta descriptions under 160 characters'),
     }),
+    defineField({
+      name: 'ogImage',
+      title: 'Open Graph Image',
+      type: 'image',
+      options: {hotspot: true},
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alternative Text',
+          type: 'string',
+        }),
+      ],
+    }),
+    defineField({
+      name: 'noIndex',
+      title: 'Hide from search engines (noindex)',
+      type: 'boolean',
+      initialValue: false,
+    }),
   ],
 })

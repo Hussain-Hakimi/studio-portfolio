@@ -1,74 +1,167 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {CogIcon} from '@sanity/icons/Cog'
 
+const HEX_COLOR_PATTERN = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
+
+export const THEME_OPTIONS = [
+  {title: 'Minimal', value: 'minimal'},
+  {title: 'Dark', value: 'dark'},
+  {title: 'Creative', value: 'creative'},
+] as const
+
 export const siteSettings = defineType({
   name: 'siteSettings',
   title: 'Site Settings & Profile',
   type: 'document',
   icon: CogIcon,
   groups: [
-    {name: 'general', title: 'General'},
-    {name: 'hero', title: 'Hero'},
-    {name: 'about', title: 'About & Education'},
-    {name: 'skills', title: 'Skills & Resume'},
-    {name: 'social', title: 'Social Links'},
-    {name: 'seo', title: 'SEO'},
+    {name: 'profile', title: 'Profile'},
+    {name: 'social', title: 'Social & Contact Links'},
+    {name: 'branding', title: 'Branding & Appearance'},
+    {name: 'sections', title: 'Sections'},
+    {name: 'languages', title: 'Languages'},
+    {name: 'seo', title: 'SEO & Footer'},
   ],
   fields: [
+    // --- Profile (Feature A) ---
     defineField({
-      name: 'siteName',
-      type: 'string',
-      group: 'general',
+      name: 'fullName',
+      title: 'Full Name',
+      type: 'localizedString',
+      group: 'profile',
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'siteTitle',
+      name: 'professionalTitle',
+      title: 'Professional Title',
+      type: 'localizedString',
+      group: 'profile',
+    }),
+    defineField({
+      name: 'headline',
+      title: 'Headline',
+      type: 'localizedString',
+      group: 'profile',
+    }),
+    defineField({
+      name: 'shortIntro',
+      title: 'Short Introduction',
+      type: 'localizedText',
+      group: 'profile',
+    }),
+    defineField({
+      name: 'fullBio',
+      title: 'Full Biography',
+      type: 'localizedBlock',
+      group: 'profile',
+    }),
+    defineField({
+      name: 'profileImage',
+      title: 'Profile Picture',
+      type: 'image',
+      group: 'profile',
+      options: {hotspot: true},
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alternative Text',
+          type: 'localizedString',
+        }),
+      ],
+    }),
+    defineField({
+      name: 'initials',
+      title: 'Personal Initials (Optional Monogram)',
       type: 'string',
-      group: 'general',
-      validation: (rule) => rule.required(),
+      group: 'profile',
+      validation: (rule) => rule.max(4),
     }),
     defineField({
-      name: 'siteDescription',
-      type: 'text',
-      rows: 3,
-      group: 'general',
-      validation: (rule) => rule.required(),
+      name: 'location',
+      title: 'Location',
+      type: 'localizedString',
+      group: 'profile',
     }),
     defineField({
-      name: 'siteUrl',
-      title: 'Site URL',
-      type: 'url',
-      group: 'general',
-    }),
-    defineField({
-      name: 'contactEmail',
+      name: 'email',
+      title: 'Public Contact Email',
       type: 'string',
-      group: 'general',
+      group: 'profile',
       validation: (rule) => rule.email(),
     }),
     defineField({
-      name: 'heroStatus',
+      name: 'phone',
+      title: 'Phone Number (Optional)',
       type: 'string',
-      group: 'hero',
-      initialValue: 'Available for internships',
+      group: 'profile',
     }),
     defineField({
-      name: 'heroTitle',
+      name: 'resumePdf',
+      title: 'Resume / CV (PDF)',
+      type: 'file',
+      group: 'profile',
+      options: {accept: 'application/pdf'},
+    }),
+    defineField({
+      name: 'availabilityStatus',
+      title: 'Availability Status',
+      type: 'localizedString',
+      group: 'profile',
+    }),
+    defineField({
+      name: 'primaryCtaText',
+      title: 'Primary Call-to-Action Text',
+      type: 'localizedString',
+      group: 'profile',
+    }),
+    defineField({
+      name: 'primaryCtaUrl',
+      title: 'Primary Call-to-Action Destination',
       type: 'string',
-      group: 'hero',
-      validation: (rule) => rule.required(),
+      group: 'profile',
+      description: 'Internal route (e.g. /contact) or external URL (https://...)',
+    }),
+
+    // --- Social & Contact Links (Feature B) ---
+    defineField({
+      name: 'socialLinks',
+      title: 'Social & Contact Links',
+      type: 'array',
+      group: 'social',
+      of: [defineArrayMember({type: 'socialLink'})],
+    }),
+
+    // --- Website Settings & Branding (Feature M) ---
+    defineField({
+      name: 'siteName',
+      title: 'Website Name',
+      type: 'localizedString',
+      group: 'branding',
     }),
     defineField({
-      name: 'heroSubtitle',
-      type: 'text',
-      rows: 3,
-      group: 'hero',
-      validation: (rule) => rule.required(),
+      name: 'siteDescription',
+      title: 'Website Description',
+      type: 'localizedText',
+      group: 'branding',
     }),
     defineField({
-      name: 'heroImage',
+      name: 'siteUrl',
+      title: 'Canonical Site URL',
+      type: 'url',
+      group: 'branding',
+      validation: (rule) => rule.uri({scheme: ['http', 'https']}),
+    }),
+    defineField({
+      name: 'favicon',
+      title: 'Favicon',
       type: 'image',
-      group: 'hero',
+      group: 'branding',
+    }),
+    defineField({
+      name: 'logo',
+      title: 'Brand Logo (Optional)',
+      type: 'image',
+      group: 'branding',
       options: {hotspot: true},
       fields: [
         defineField({
@@ -79,100 +172,141 @@ export const siteSettings = defineType({
       ],
     }),
     defineField({
-      name: 'heroStats',
-      type: 'array',
-      group: 'hero',
-      of: [
-        defineArrayMember({
-          type: 'object',
-          fields: [
-            defineField({name: 'value', type: 'string', validation: (rule) => rule.required()}),
-            defineField({name: 'label', type: 'string', validation: (rule) => rule.required()}),
-          ],
-          preview: {
-            select: {title: 'value', subtitle: 'label'},
-          },
-        }),
-      ],
-    }),
-    defineField({
-      name: 'aboutHeading',
+      name: 'theme',
+      title: 'Website Theme',
       type: 'string',
-      group: 'about',
+      group: 'branding',
+      options: {
+        list: [...THEME_OPTIONS],
+        layout: 'radio',
+      },
+      initialValue: 'minimal',
+      validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'aboutStory',
-      type: 'array',
-      group: 'about',
-      of: [defineArrayMember({type: 'text', rows: 4})],
+      name: 'primaryColor',
+      title: 'Primary Color (Hex)',
+      type: 'string',
+      group: 'branding',
+      validation: (rule) =>
+        rule.custom((v) => (!v || HEX_COLOR_PATTERN.test(v) ? true : 'Use a valid hex color like #4f46e5')),
     }),
     defineField({
-      name: 'aboutValues',
+      name: 'secondaryColor',
+      title: 'Secondary Color (Hex)',
+      type: 'string',
+      group: 'branding',
+      validation: (rule) =>
+        rule.custom((v) => (!v || HEX_COLOR_PATTERN.test(v) ? true : 'Use a valid hex color like #0f172a')),
+    }),
+    defineField({
+      name: 'accentColor',
+      title: 'Accent Color (Hex)',
+      type: 'string',
+      group: 'branding',
+      validation: (rule) =>
+        rule.custom((v) => (!v || HEX_COLOR_PATTERN.test(v) ? true : 'Use a valid hex color like #6366f1')),
+    }),
+    defineField({
+      name: 'fontPreference',
+      title: 'Font Preference',
+      type: 'string',
+      group: 'branding',
+      options: {
+        list: [
+          {title: 'System & Vazirmatn', value: 'system'},
+          {title: 'Plus Jakarta Sans & Vazirmatn', value: 'jakarta'},
+          {title: 'Inter & Vazirmatn', value: 'inter'},
+        ],
+      },
+      initialValue: 'system',
+    }),
+
+    // --- Section Configuration ---
+    defineField({
+      name: 'sections',
+      title: 'Portfolio Sections',
       type: 'array',
-      group: 'about',
+      group: 'sections',
+      description: 'Enable, disable, reorder, and customize portfolio sections.',
+      of: [defineArrayMember({type: 'sectionConfig'})],
+      validation: (rule) =>
+        rule.custom((items) => {
+          if (!Array.isArray(items)) return true
+          const ids = items.map((item) => (item as {id?: string})?.id).filter(Boolean)
+          if (new Set(ids).size !== ids.length) {
+            return 'Each section ID can only appear once'
+          }
+          return true
+        }),
+    }),
+
+    // --- Language Configuration ---
+    defineField({
+      name: 'defaultLanguage',
+      title: 'Default Website Language',
+      type: 'string',
+      group: 'languages',
+      options: {
+        list: [
+          {title: 'English (EN)', value: 'en'},
+          {title: 'Persian (FA)', value: 'fa'},
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'en',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'availableLanguages',
+      title: 'Available Languages',
+      type: 'array',
+      group: 'languages',
       of: [
         defineArrayMember({
-          type: 'object',
-          fields: [
-            defineField({name: 'title', type: 'string', validation: (rule) => rule.required()}),
-            defineField({name: 'description', type: 'text', rows: 2, validation: (rule) => rule.required()}),
-          ],
-          preview: {
-            select: {title: 'title', subtitle: 'description'},
+          type: 'string',
+          options: {
+            list: [
+              {title: 'English (EN)', value: 'en'},
+              {title: 'Persian (FA)', value: 'fa'},
+            ],
           },
         }),
       ],
+      initialValue: ['en', 'fa'],
+      validation: (rule) => rule.min(1).required(),
     }),
-    defineField({
-      name: 'education',
-      type: 'object',
-      group: 'about',
-      fields: [
-        defineField({name: 'degree', type: 'string', validation: (rule) => rule.required()}),
-        defineField({name: 'university', type: 'string', validation: (rule) => rule.required()}),
-        defineField({name: 'period', type: 'string', validation: (rule) => rule.required()}),
-        defineField({name: 'focus', type: 'string', validation: (rule) => rule.required()}),
-      ],
-    }),
-    defineField({
-      name: 'skills',
-      type: 'array',
-      group: 'skills',
-      of: [defineArrayMember({type: 'string'})],
-      options: {layout: 'tags'},
-    }),
-    defineField({
-      name: 'resumePdf',
-      title: 'Resume / CV (PDF)',
-      type: 'file',
-      group: 'skills',
-      options: {accept: 'application/pdf'},
-    }),
-    defineField({
-      name: 'socialLinks',
-      type: 'object',
-      group: 'social',
-      fields: [
-        defineField({name: 'github', title: 'GitHub', type: 'url'}),
-        defineField({name: 'linkedin', title: 'LinkedIn', type: 'url'}),
-        defineField({name: 'youtube', title: 'YouTube', type: 'url'}),
-        defineField({name: 'instagram', title: 'Instagram', type: 'url'}),
-        defineField({name: 'facebook', title: 'Facebook', type: 'url'}),
-      ],
-    }),
+
+    // --- SEO & Footer ---
     defineField({
       name: 'seo',
-      title: 'Default SEO',
+      title: 'Global SEO Defaults',
       type: 'seo',
+      group: 'seo',
+    }),
+    defineField({
+      name: 'footerText',
+      title: 'Footer Content',
+      type: 'localizedText',
+      group: 'seo',
+    }),
+    defineField({
+      name: 'copyrightText',
+      title: 'Copyright Text',
+      type: 'localizedString',
       group: 'seo',
     }),
   ],
   preview: {
-    select: {title: 'siteName', subtitle: 'siteTitle'},
-    prepare({title, subtitle}) {
+    select: {
+      fullNameEn: 'fullName.en',
+      siteNameEn: 'siteName.en',
+      theme: 'theme',
+    },
+    prepare({fullNameEn, siteNameEn, theme}) {
       return {
-        title: title || 'Site Settings',
-        subtitle: subtitle || 'Global portfolio configuration',
+        title: siteNameEn || fullNameEn || 'Site Settings & Profile',
+        subtitle: `Theme: ${theme || 'minimal'}`,
       }
     },
   },

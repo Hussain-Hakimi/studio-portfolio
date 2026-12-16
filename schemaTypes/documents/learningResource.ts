@@ -3,99 +3,96 @@ import {BookIcon} from '@sanity/icons/Book'
 
 export const learningResource = defineType({
   name: 'learningResource',
+  title: 'Learning Resource',
   type: 'document',
   icon: BookIcon,
   fields: [
     defineField({
       name: 'title',
-      type: 'string',
-      validation: (rule) => rule.required(),
+      title: 'Resource Title',
+      type: 'localizedString',
+      validation: (rule) =>
+        rule.required().custom((val) => {
+          const v = val as {en?: string; fa?: string} | undefined
+          return v?.en || v?.fa ? true : 'Provide a title in at least one language'
+        }),
     }),
     defineField({
       name: 'slug',
       type: 'slug',
-      options: {source: 'title', maxLength: 96},
+      options: {source: 'title.en', maxLength: 96},
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'resourceType',
+      title: 'Resource Type',
+      type: 'string',
+      options: {
+        list: [
+          {title: 'Course', value: 'course'},
+          {title: 'Video', value: 'video'},
+          {title: 'Article / Guide', value: 'article'},
+          {title: 'Book', value: 'book'},
+          {title: 'Repository', value: 'repository'},
+          {title: 'Other', value: 'other'},
+        ],
+      },
+      initialValue: 'course',
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'category',
-      type: 'string',
+      title: 'Category',
+      type: 'localizedString',
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'level',
-      title: 'Difficulty Level',
-      type: 'string',
-      options: {
-        list: [
-          {title: 'Beginner', value: 'Beginner'},
-          {title: 'Intermediate', value: 'Intermediate'},
-          {title: 'Advanced', value: 'Advanced'},
-        ],
-        layout: 'radio',
-      },
-      initialValue: 'Beginner',
+      name: 'tags',
+      title: 'Tags',
+      type: 'array',
+      of: [defineArrayMember({type: 'string'})],
+      options: {layout: 'tags'},
+    }),
+    defineField({
+      name: 'description',
+      title: 'Description',
+      type: 'localizedText',
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'status',
-      type: 'string',
-      options: {
-        list: [
-          {title: 'Planned (Coming soon)', value: 'planned'},
-          {title: 'Published', value: 'published'},
-        ],
-        layout: 'radio',
-      },
-      initialValue: 'planned',
-      validation: (rule) => rule.required(),
+      name: 'coverImage',
+      title: 'Cover Image',
+      type: 'image',
+      options: {hotspot: true},
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alternative Text',
+          type: 'localizedString',
+        }),
+      ],
     }),
     defineField({
-      name: 'summary',
-      type: 'text',
-      rows: 3,
-      validation: (rule) => rule.required(),
-    }),
-    defineField({
-      name: 'estimatedMinutes',
-      type: 'number',
-      validation: (rule) => rule.min(1).integer(),
+      name: 'externalUrl',
+      title: 'External URL',
+      type: 'url',
+      validation: (rule) => rule.uri({scheme: ['http', 'https']}),
     }),
     defineField({
       name: 'order',
+      title: 'Display Order',
       type: 'number',
       initialValue: 10,
     }),
     defineField({
-      name: 'videoUrl',
-      title: 'YouTube / Video URL',
-      type: 'url',
-      validation: (rule) => rule.uri({scheme: ['http', 'https']}),
-    }),
-    defineField({
-      name: 'notesUrl',
-      title: 'External Notes / PDF URL',
-      type: 'url',
-      validation: (rule) => rule.uri({scheme: ['http', 'https']}),
-    }),
-    defineField({
-      name: 'codeUrl',
-      title: 'Code Repository / Exercises URL',
-      type: 'url',
-      validation: (rule) => rule.uri({scheme: ['http', 'https']}),
-    }),
-    defineField({
-      name: 'notes',
-      type: 'blockContent',
-    }),
-    defineField({
       name: 'attachments',
-      title: 'PDFs & Study Files',
+      title: 'Study Files & Attachments',
       type: 'array',
       of: [defineArrayMember({type: 'attachment'})],
     }),
     defineField({
-      name: 'lessons',
+      name: 'relatedLessons',
+      title: 'Related Lessons',
       type: 'array',
       of: [defineArrayMember({type: 'reference', to: [{type: 'lesson'}]})],
     }),
@@ -114,14 +111,16 @@ export const learningResource = defineType({
   ],
   preview: {
     select: {
-      title: 'title',
-      category: 'category',
-      status: 'status',
+      titleEn: 'title.en',
+      titleFa: 'title.fa',
+      resourceType: 'resourceType',
+      media: 'coverImage',
     },
-    prepare({title, category, status}) {
+    prepare({titleEn, titleFa, resourceType, media}) {
       return {
-        title,
-        subtitle: `${category || 'Resource'} · ${status || 'planned'}`,
+        title: titleEn || titleFa || 'Untitled Resource',
+        subtitle: resourceType || 'resource',
+        media,
       }
     },
   },
