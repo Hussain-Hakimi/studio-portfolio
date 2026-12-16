@@ -1,5 +1,6 @@
 import {defineConfig} from 'sanity'
 import {structureTool} from 'sanity/structure'
+import {presentationTool} from 'sanity/presentation'
 import {visionTool} from '@sanity/vision'
 import {schemaTypes} from './schemaTypes'
 import {structure} from './src/structure'
@@ -10,6 +11,7 @@ const SINGLETON_TYPES = new Set(['siteSettings'])
 
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID || 'your-project-id'
 const dataset = process.env.SANITY_STUDIO_DATASET || 'production'
+const previewOrigin = process.env.SANITY_STUDIO_PREVIEW_ORIGIN || 'http://localhost:3000'
 
 export default defineConfig({
   name: 'default',
@@ -18,7 +20,18 @@ export default defineConfig({
   projectId,
   dataset,
 
-  plugins: [structureTool({structure}), visionTool()],
+  plugins: [
+    structureTool({structure}),
+    presentationTool({
+      previewUrl: {
+        origin: previewOrigin,
+        previewMode: {
+          enable: '/?preview=true',
+        },
+      },
+    }),
+    visionTool(),
+  ],
 
   schema: {
     types: schemaTypes,
